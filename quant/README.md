@@ -64,6 +64,36 @@ So:
   This flatters momentum and buy-and-hold.
 - This is research only. Nothing here places trades.
 
+## Overnight study (`overnight.py`)
+
+Stocks now trade almost 24 hours, but the overnight hours are thin and full of small
+traders. This study asks: **do overnight moves reverse once the real market opens?**
+
+```bash
+python -m quant.overnight --fake   # made-up data with a planted effect (checks the code)
+python -m quant.overnight          # real hourly bars from Yahoo, last ~2 years
+```
+
+For each stock and day it measures the **gap** (9:30 open vs yesterday's 4 PM close) and the
+**extended-hours volume** (4 PM yesterday to 9:30 today). Then it checks what happens from the
+open to midday and to the close. "Follow-through" is positive if the move kept going and
+negative if it reversed.
+
+It tests three ideas:
+1. **Big gaps reverse.** Results grouped by gap size (compared with the stock's normal daily move).
+2. **Quiet gaps reverse, busy gaps stick.** Big gaps split by whether overnight volume was
+   below or above that stock's 20-day average.
+3. **Hype names overreact more.** Same split, for retail-heavy names (TSLA, GME, PLTR...) vs boring ones (KO, PG, JNJ...).
+
+It ends with a simple **fade trade**: on big, quiet gaps, bet against the gap from open to close, paying 10 bps.
+
+How to read it: a `t_close` below about -2 means a real-looking reversal. Between -2 and 2 is probably luck.
+
+Limits: Yahoo's hourly data only goes back ~2 years and covers 4 AM to 8 PM, not the 8 PM to
+4 AM overnight session. Robinhood has true 24-hour bars, but only through the chat connector
+for now, which can't pull years of data at once. Trading exactly at the open is also hard: real
+fills are worse, so be careful with small edges.
+
 ## Good next steps
 
 1. **Pairs trading** (e.g. KO/PEP, XOM/CVX): bet that two linked prices drift back together.
