@@ -95,3 +95,7 @@ w22/
 | **Fed funds futures** (ZQ) | FOMC rate pricing |
 | **TONA futures** | BoJ rate pricing |
 | **Anthropic API** | Claude chatbot |
+
+## Portfolio tracker
+
+A small beginner-friendly Python script in [`tracker/`](tracker/) that shows value, gain/loss and allocation for your holdings from a CSV. See [`tracker/README.md`](tracker/README.md).
