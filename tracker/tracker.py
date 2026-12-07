@@ -3,7 +3,9 @@ A small portfolio tracker.
 
 What it does:
   1. Reads your positions from a CSV file (ticker, shares, avg_cost).
-  2. Looks up today's price for each ticker (from Yahoo Finance).
+  2. Gets today's price for each ticker. If the CSV has a "price" column
+     (Claude fills it from your Robinhood account), it uses that.
+     If not, it asks Yahoo Finance.
   3. Prints a table: value, gain/loss, and how big each holding is.
   4. Optionally draws a pie chart of your allocation.
 
@@ -27,7 +29,10 @@ def load_positions(path):
     """Read the CSV and return a list of positions.
 
     Each position is a dictionary (a "dict"), like:
-        {"ticker": "AAPL", "shares": 15.0, "avg_cost": 190.5}
+        {"ticker": "AAPL", "shares": 15.0, "avg_cost": 190.5, "price": 231.4}
+
+    "price" is optional. If the CSV has no price for a row, it is None,
+    which means "unknown, go look it up".
     """
     positions = []  # start with an empty list, then add to it
 
@@ -40,6 +45,9 @@ def load_positions(path):
                     # CSV values are text, so we turn them into numbers with float()
                     "shares": float(row["shares"]),
                     "avg_cost": float(row["avg_cost"]),
+                    # row.get("price") gives None if there's no price column,
+                    # or "" if the cell is empty. Both count as "no price".
+                    "price": float(row["price"]) if row.get("price") else None,
                 }
             )
 
@@ -175,8 +183,14 @@ def main():
     path = files[0] if files else "sample_portfolio.csv"
 
     positions = load_positions(path)
-    tickers = [p["ticker"] for p in positions]
-    prices = get_prices(tickers)
+
+    # Use prices already in the CSV (from Robinhood) when we have them.
+    prices = {p["ticker"]: p["price"] for p in positions if p["price"] is not None}
+
+    # Only ask Yahoo for tickers that are still missing a price.
+    missing = [p["ticker"] for p in positions if p["price"] is None]
+    if missing:
+        prices.update(get_prices(missing))
     rows = build_report(positions, prices)
 
     if not rows:
@@ -184,6 +198,8 @@ def main():
         return
 
     print(f"\nPortfolio from {path}\n")
+    if missing:
+        print(f"(Prices for {', '.join(missing)} came from Yahoo Finance.)\n")
     print_report(rows)
 
     if want_chart:

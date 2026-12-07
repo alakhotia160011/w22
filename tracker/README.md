@@ -34,14 +34,23 @@ TOTAL                              17,571.00    +1,763.50   +11.2%   100.0%
 ## Use your own holdings
 
 1. Copy `sample_portfolio.csv` to `my_portfolio.csv`.
-2. Put in your own rows. Three columns:
+2. Put in your own rows:
    - `ticker`: like `AAPL`
    - `shares`: how many you own
    - `avg_cost`: what you paid per share, on average
+   - `price` (optional): today's price. Leave it out or blank and the script asks Yahoo Finance.
 3. Run `python tracker.py my_portfolio.csv`
 4. Add `--chart` to also save `allocation.png`.
 
 `my_portfolio.csv` and `allocation.png` are in `.gitignore`, so your real numbers never get pushed to GitHub.
+
+## Where prices come from
+
+The easy way: ask Claude (with the Robinhood connector on) to "refresh my portfolio CSV". Claude reads your positions and prices from Robinhood and writes `my_portfolio.csv` with all four columns. Then you run the script.
+
+Why not call Robinhood straight from Python? The connector lives inside Claude, so a script on your computer can't reach it. Claude does the fetching, the script does the math.
+
+If a row has no `price`, the script falls back to Yahoo Finance.
 
 ## How the code works
 
@@ -50,7 +59,7 @@ TOTAL                              17,571.00    +1,763.50   +11.2%   100.0%
 | Step | Function | What it does |
 |------|----------|--------------|
 | 1 | `load_positions` | Reads the CSV into a list of dicts |
-| 2 | `get_prices` | Asks Yahoo Finance for the latest price of each ticker |
+| 2 | `get_prices` | Asks Yahoo Finance for prices the CSV doesn't have |
 | 3 | `build_report` | Does the math: value, gain, weight |
 | 4 | `print_report` | Prints the table |
 | 5 | `save_chart` | Draws a pie chart (only with `--chart`) |
