@@ -35,6 +35,7 @@ TOTAL                              17,571.00    +1,763.50   +11.2%   100.0%
 
 1. Copy `sample_portfolio.csv` to `my_portfolio.csv`.
 2. Put in your own rows:
+   - `account` (optional): a label like `Roth`, so the same ticker in two accounts shows twice
    - `ticker`: like `AAPL`
    - `shares`: how many you own
    - `avg_cost`: what you paid per share, on average

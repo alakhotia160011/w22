@@ -41,6 +41,8 @@ def load_positions(path):
         for row in reader:
             positions.append(
                 {
+                    # "account" is optional too. If there's no column, use "".
+                    "account": row.get("account") or "",
                     "ticker": row["ticker"].strip().upper(),
                     # CSV values are text, so we turn them into numbers with float()
                     "shares": float(row["shares"]),
@@ -101,6 +103,7 @@ def build_report(positions, prices):
 
         rows.append(
             {
+                "account": p["account"],
                 "ticker": p["ticker"],
                 "shares": p["shares"],
                 "price": price,
@@ -127,12 +130,13 @@ def build_report(positions, prices):
 def print_report(rows):
     # f-strings let us drop values into text. ":>10" means "right-align in 10 spaces",
     # ",.2f" means "commas and 2 decimals", "+" means "always show + or -".
-    header = f"{'Ticker':<8}{'Shares':>10}{'Price':>12}{'Value':>14}{'Gain $':>13}{'Gain %':>9}{'Weight':>9}"
+    header = f"{'Account':<12}{'Ticker':<8}{'Shares':>10}{'Price':>12}{'Value':>14}{'Gain $':>13}{'Gain %':>9}{'Weight':>9}"
     print(header)
     print("-" * len(header))
 
     for r in rows:
         print(
+            f"{r['account']:<12}"
             f"{r['ticker']:<8}"
             f"{r['shares']:>10,.2f}"
             f"{r['price']:>12,.2f}"
@@ -148,7 +152,7 @@ def print_report(rows):
     total_pct = total_gain / total_cost * 100 if total_cost else 0.0
 
     print("-" * len(header))
-    print(f"{'TOTAL':<8}{'':>10}{'':>12}{total_value:>14,.2f}{total_gain:>+13,.2f}{total_pct:>+8.1f}%{100:>8.1f}%")
+    print(f"{'TOTAL':<20}{'':>10}{'':>12}{total_value:>14,.2f}{total_gain:>+13,.2f}{total_pct:>+8.1f}%{100:>8.1f}%")
 
 
 # ---------------------------------------------------------------------------
@@ -162,7 +166,7 @@ def save_chart(rows, filename="allocation.png"):
     matplotlib.use("Agg")  # draw to a file, no window needed
     import matplotlib.pyplot as plt
 
-    labels = [r["ticker"] for r in rows]
+    labels = [r["ticker"] for r in rows]  # the same ticker can show up once per account
     sizes = [r["value"] for r in rows]
 
     plt.figure(figsize=(6, 6))

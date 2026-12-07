@@ -1,6 +1,6 @@
-ticker,shares,avg_cost,price
-VOO,10,480.00,669.37
-AAPL,15,190.50,345.87
-MSFT,8,410.00,450.00
-SMH,12,260.00,440.79
-LULU,5,350.00,102.56
+account,ticker,shares,avg_cost,price
+Taxable,VOO,10,480.00,669.37
+Taxable,AAPL,15,190.50,345.87
+Taxable,MSFT,8,410.00,450.00
+Roth,SMH,12,260.00,440.79
+Roth,LULU,5,350.00,102.56
